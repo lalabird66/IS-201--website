@@ -1,0 +1,243 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: #b7dff2;
+    color: #292622;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.65;
+}
+
+a {
+    color: #963d3a;
+    text-underline-offset: 0.18em;
+}
+
+a:hover {
+    color: #6f2927;
+}
+
+a:focus-visible {
+    outline: 3px solid #963d3a;
+    outline-offset: 3px;
+}
+
+.page-header,
+main {
+    width: min(100% - 2rem, 52rem);
+    margin-inline: auto;
+}
+
+.page-header {
+    padding-block: 1.5rem 1rem;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.site-nav a {
+    font-weight: 700;
+}
+
+.jump-link {
+    margin-left: auto;
+}
+
+.resume-block {
+    width: 100%;
+    margin: 0 auto 1.5rem;
+    text-align: left;
+}
+
+.violin-block {
+    width: 100%;
+    margin: 0 auto 1.5rem;
+    text-align: left;
+}
+
+.temple-block {
+    width: 100%;
+    margin: 0 auto 1.5rem;
+    text-align: left;
+}
+
+.tableau-block {
+    width: 100%;
+    margin: 0 auto 1.5rem;
+    text-align: left;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.resume {
+    padding-block: 1rem 3rem;
+    scroll-margin-top: 1rem;
+}
+
+.resume > h2 {
+    margin: 0 0 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #963d3a;
+    font-size: 1.75rem;
+}
+
+.resume-section {
+    margin-top: 2rem;
+}
+
+.resume-section > h3 {
+    margin: 0 0 1rem;
+    color: #783330;
+    font-size: 1.35rem;
+}
+
+.resume-entry {
+    margin: 0 0 1rem;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid #b66a62;
+    background-color: rgba(255, 255, 255, 0.55);
+}
+
+.resume-entry h4 {
+    margin: 0 0 0.25rem;
+    font-size: 1.1rem;
+}
+
+.entry-details,
+.entry-date {
+    margin: 0;
+}
+
+.entry-date {
+    color: #5e5750;
+    font-size: 0.95rem;
+}
+
+.resume-entry ul,
+.resume-section > ul {
+    margin: 0.75rem 0 0;
+    padding-left: 1.35rem;
+}
+
+.violin-section {
+    margin: 2rem 0 3rem;
+    padding: 1.25rem;
+    border: 1px solid #963d3a;
+    scroll-margin-top: 1rem;
+}
+
+.violin-section h2 {
+    margin-top: 0;
+    font-size: 1.75rem;
+}
+
+.violin-photo {
+    display: block;
+    width: 100%;
+    max-width: 36rem;
+    height: auto;
+    margin: 1rem 0;
+    border: 1px solid #963d3a;
+}
+
+.video-container {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin: 1rem 0;
+    border: 1px solid #963d3a;
+}
+
+.video-container iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.temple-section {
+    margin: 2rem 0 3rem;
+    padding: 1.25rem;
+    border: 1px solid #963d3a;
+}
+
+.temple-section h2 {
+    margin-top: 0;
+}
+
+.temple-photo {
+    display: block;
+    width: 100%;
+    max-width: 36rem;
+    height: auto;
+    border: 1px solid #963d3a;
+}
+
+.tableau-section {
+    margin: 2rem 0 3rem;
+    padding: 1.25rem;
+    border: 1px solid #963d3a;
+}
+
+.tableau-section h2 {
+    margin-top: 0;
+}
+
+.tableauPlaceholder {
+    width: 100%;
+    max-width: 1400px;
+    aspect-ratio: 1400 / 1127;
+    margin: 0 auto;
+}
+
+.tableauViz {
+    width: 100%;
+    height: 100%;
+}
+
+li + li {
+    margin-top: 0.3rem;
+}
+
+@media (max-width: 35rem) {
+    .page-header,
+    main {
+        width: min(100% - 1.5rem, 52rem);
+    }
+
+    .site-nav {
+        gap: 0.75rem 1rem;
+    }
+
+    .jump-link {
+        margin-left: 0;
+    }
+
+    .resume-entry {
+        padding: 0.9rem 1rem;
+    }
+
+    .violin-section {
+        padding: 1rem;
+    }
+
+    .temple-section {
+        padding: 1rem;
+    }
+}
