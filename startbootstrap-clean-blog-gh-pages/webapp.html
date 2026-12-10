@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Create and time a focused violin practice session.">
+    <title>Violin Practice Planner</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --baby-blue: #b7dff2;
+            --dark: #292622;
+            --red: #963d3a;
+            --red-dark: #783330;
+            --paper: #fffdf9;
+            --muted: #5e5750;
+            --border: #c77b73;
+            --focus: #1d5e83;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--baby-blue);
+            color: var(--dark);
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+        }
+
+        a {
+            color: var(--red-dark);
+            text-underline-offset: 0.18em;
+        }
+
+        a:hover {
+            color: #5f2725;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        select:focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 3px;
+        }
+
+        .page-header,
+        main,
+        footer {
+            width: min(100% - 2rem, 52rem);
+            margin-inline: auto;
+        }
+
+        .page-header {
+            padding-block: 1.25rem 0.5rem;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 0.4rem 0;
+            font-weight: 700;
+        }
+
+        main {
+            padding-block: 1rem 3rem;
+        }
+
+        .planner-card {
+            padding: clamp(1.1rem, 4vw, 2rem);
+            border: 1px solid var(--red);
+            border-radius: 0.5rem;
+            background: var(--paper);
+            box-shadow: 0 0.5rem 1.5rem rgba(41, 38, 34, 0.1);
+        }
+
+        h1,
+        h2,
+        h3 {
+            line-height: 1.25;
+        }
+
+        h1 {
+            margin: 0 0 0.5rem;
+            font-size: clamp(2rem, 7vw, 3rem);
+        }
+
+        h2 {
+            margin: 0 0 0.75rem;
+            color: var(--red-dark);
+        }
+
+        h3 {
+            margin: 0 0 0.5rem;
+        }
+
+        .intro {
+            margin: 0 0 1.5rem;
+            color: var(--muted);
+        }
+
+        .planner-form {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .field {
+            display: grid;
+            gap: 0.35rem;
+        }
+
+        label {
+            font-weight: 700;
+        }
+
+        select {
+            width: 100%;
+            min-height: 2.8rem;
+            padding: 0.55rem 2rem 0.55rem 0.65rem;
+            border: 1px solid #756d65;
+            border-radius: 0.25rem;
+            background: #fff;
+            color: var(--dark);
+            font: inherit;
+        }
+
+        button {
+            min-height: 2.8rem;
+            padding: 0.6rem 1rem;
+            border: 1px solid var(--red-dark);
+            border-radius: 0.25rem;
+            background: var(--red);
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--red-dark);
+        }
+
+        button:disabled {
+            border-color: #8d8985;
+            background: #8d8985;
+            color: #fff;
+            cursor: not-allowed;
+        }
+
+        .plan-section,
+        .timer-section,
+        .completion-section {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .plan-summary {
+            margin: 0 0 1rem;
+            color: var(--muted);
+        }
+
+        .step-list {
+            display: grid;
+            gap: 0.75rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            counter-reset: practice-step;
+        }
+
+        .step-card {
+            position: relative;
+            padding: 0.9rem 1rem 0.9rem 3.25rem;
+            border: 1px solid #d9d2ca;
+            border-radius: 0.3rem;
+            background: #fff;
+            counter-increment: practice-step;
+        }
+
+        .step-card::before {
+            position: absolute;
+            top: 0.9rem;
+            left: 1rem;
+            color: var(--red-dark);
+            content: counter(practice-step) ".";
+            font-weight: 700;
+        }
+
+        .step-card.current {
+            border-color: var(--red);
+            box-shadow: 0 0 0 2px rgba(150, 61, 58, 0.15);
+        }
+
+        .step-card.completed {
+            border-color: #738a65;
+            background: #f3f8f0;
+        }
+
+        .step-name {
+            display: block;
+            font-weight: 700;
+        }
+
+        .step-time {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .step-advice {
+            margin: 0.3rem 0 0;
+        }
+
+        .timer-readout {
+            margin: 0.4rem 0 0.75rem;
+            color: var(--red-dark);
+            font-size: clamp(2.5rem, 10vw, 4rem);
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .timer-status {
+            min-height: 1.6em;
+            margin: 0 0 0.75rem;
+            color: var(--muted);
+        }
+
+        progress {
+            display: block;
+            width: 100%;
+            height: 1rem;
+            margin: 0.75rem 0 1.25rem;
+            accent-color: var(--red);
+        }
+
+        .progress-label {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .timer-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            margin-top: 1rem;
+        }
+
+        .completion-section {
+            padding: 1rem;
+            border: 1px solid #738a65;
+            border-radius: 0.3rem;
+            background: #f3f8f0;
+        }
+
+        .completion-section h2 {
+            color: #3e5a36;
+        }
+
+        .completion-section p {
+            margin: 0;
+        }
+
+        footer {
+            padding-block: 0 2rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 42rem) {
+            .planner-form {
+                grid-template-columns: 1fr;
+            }
+
+            .timer-controls button {
+                flex: 1 1 8rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            html {
+                scroll-behavior: smooth;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <a class="back-link" href="scratch.html">← Back to Scratch Page</a>
+    </header>
+
+    <main>
+        <div class="planner-card">
+            <h1>Violin Practice Planner</h1>
+            <p class="intro">Choose a hymn, session length, and focus to create a timed practice plan.</p>
+
+            <form class="planner-form" id="plannerForm">
+                <div class="field">
+                    <label for="hymn">Hymn</label>
+                    <select id="hymn" name="hymn">
+                        <option value="Nearer, My God, to Thee">Nearer, My God, to Thee</option>
+                        <option value="Come Thou Fount of Every Blessing">Come Thou Fount of Every Blessing</option>
+                        <option value="Be Still, My Soul">Be Still, My Soul</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="sessionLength">Session length</label>
+                    <select id="sessionLength" name="sessionLength">
+                        <option value="10">10 minutes</option>
+                        <option value="20" selected>20 minutes</option>
+                        <option value="30">30 minutes</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="focus">Practice focus</label>
+                    <select id="focus" name="focus">
+                        <option value="intonation">Intonation</option>
+                        <option value="rhythm">Rhythm</option>
+                        <option value="expression">Expression</option>
+                    </select>
+                </div>
+                <button type="submit">Generate Practice Plan</button>
+            </form>
+
+            <section class="plan-section" id="planSection" aria-labelledby="planTitle" hidden>
+                <h2 id="planTitle">Your practice plan</h2>
+                <p class="plan-summary" id="planSummary"></p>
+                <ol class="step-list" id="stepList"></ol>
+            </section>
+
+            <section class="timer-section" id="timerSection" aria-labelledby="timerTitle" hidden>
+                <h2 id="timerTitle">Session timer</h2>
+                <h3 id="currentStepTitle">Warm-up</h3>
+                <p class="timer-readout" id="countdown" role="timer" aria-live="off">00:00</p>
+                <p class="timer-status" id="timerStatus" aria-live="polite">Plan ready. Press Start when you are ready.</p>
+                <p class="progress-label" id="progressLabel">Session progress: 0%</p>
+                <progress id="sessionProgress" max="100" value="0" aria-labelledby="progressLabel">0%</progress>
+                <div class="timer-controls" aria-label="Timer controls">
+                    <button id="startButton" type="button">Start</button>
+                    <button id="pauseButton" type="button" disabled>Pause</button>
+                    <button id="resumeButton" type="button" disabled>Resume</button>
+                    <button id="nextButton" type="button" disabled>Next Step</button>
+                </div>
+            </section>
+
+            <section class="completion-section" id="completionSection" aria-labelledby="completionTitle" tabindex="-1" hidden>
+                <h2 id="completionTitle">Practice complete!</h2>
+                <p id="completionSummary"></p>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>Take your time, listen closely, and enjoy making music.</p>
+    </footer>
+
+    <script>
+        (() => {
+            "use strict";
+
+            const form = document.getElementById("plannerForm");
+            const hymnSelect = document.getElementById("hymn");
+            const lengthSelect = document.getElementById("sessionLength");
+            const focusSelect = document.getElementById("focus");
+            const planSection = document.getElementById("planSection");
+            const planSummary = document.getElementById("planSummary");
+            const stepList = document.getElementById("stepList");
+            const timerSection = document.getElementById("timerSection");
+            const currentStepTitle = document.getElementById("currentStepTitle");
+            const countdown = document.getElementById("countdown");
+            const timerStatus = document.getElementById("timerStatus");
+            const sessionProgress = document.getElementById("sessionProgress");
+            const progressLabel = document.getElementById("progressLabel");
+            const completionSection = document.getElementById("completionSection");
+            const completionSummary = document.getElementById("completionSummary");
+            const startButton = document.getElementById("startButton");
+            const pauseButton = document.getElementById("pauseButton");
+            const resumeButton = document.getElementById("resumeButton");
+            const nextButton = document.getElementById("nextButton");
+
+            let plan = [];
+            let currentStepIndex = 0;
+            let plannedMinutes = 0;
+            let selectedHymn = "";
+            let selectedFocus = "";
+            let remainingSeconds = 0;
+            let intervalId = null;
+            let endsAt = 0;
+            let timerState = "empty";
+
+            function formatTime(totalSeconds) {
+                const minutes = Math.floor(totalSeconds / 60);
+                const seconds = totalSeconds % 60;
+                return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+            }
+
+            function setControls() {
+                startButton.disabled = timerState !== "ready";
+                pauseButton.disabled = timerState !== "running";
+                resumeButton.disabled = timerState !== "paused";
+                nextButton.disabled = !plan.length || timerState === "complete";
+            }
+
+            function clearTimer() {
+                if (intervalId !== null) {
+                    window.clearInterval(intervalId);
+                    intervalId = null;
+                }
+            }
+
+            function renderSteps() {
+                stepList.replaceChildren();
+                plan.forEach((step, index) => {
+                    const item = document.createElement("li");
+                    item.className = "step-card";
+                    item.dataset.stepIndex = String(index);
+
+                    const name = document.createElement("span");
+                    name.className = "step-name";
+                    name.textContent = step.name;
+
+                    const time = document.createElement("span");
+                    time.className = "step-time";
+                    time.textContent = `${step.minutes} ${step.minutes === 1 ? "minute" : "minutes"}`;
+
+                    const advice = document.createElement("p");
+                    advice.className = "step-advice";
+                    advice.textContent = step.advice;
+
+                    item.append(name, time, advice);
+                    stepList.append(item);
+                });
+            }
+
+            function updateStepDisplay() {
+                const cards = stepList.querySelectorAll(".step-card");
+                cards.forEach((card, index) => {
+                    card.classList.toggle("current", index === currentStepIndex && timerState !== "complete");
+                    card.classList.toggle("completed", index < currentStepIndex || timerState === "complete");
+                });
+
+                if (timerState !== "complete" && plan[currentStepIndex]) {
+                    currentStepTitle.textContent = `${currentStepIndex + 1}. ${plan[currentStepIndex].name}`;
+                    countdown.textContent = formatTime(remainingSeconds);
+                }
+            }
+
+            function elapsedSessionSeconds() {
+                if (timerState === "complete") {
+                    return plannedMinutes * 60;
+                }
+                const completed = plan
+                    .slice(0, currentStepIndex)
+                    .reduce((sum, step) => sum + step.minutes * 60, 0);
+                if (timerState === "running") {
+                    const currentElapsed = plan[currentStepIndex].minutes * 60 - remainingSeconds;
+                    return completed + Math.max(0, currentElapsed);
+                }
+                if (timerState === "paused") {
+                    const currentElapsed = plan[currentStepIndex].minutes * 60 - remainingSeconds;
+                    return completed + Math.max(0, currentElapsed);
+                }
+                return completed;
+            }
+
+            function updateProgress() {
+                const totalSeconds = plannedMinutes * 60;
+                const completedSeconds = elapsedSessionSeconds();
+                const percent = totalSeconds ? Math.min(100, Math.floor((completedSeconds / totalSeconds) * 100)) : 0;
+                sessionProgress.value = percent;
+                progressLabel.textContent = `Session progress: ${percent}%`;
+            }
+
+            function updateTimer() {
+                remainingSeconds = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+                countdown.textContent = formatTime(remainingSeconds);
+                updateProgress();
+                if (remainingSeconds <= 0) {
+                    finishCurrentStep();
+                }
+            }
+
+            function startCurrentStep() {
+                clearTimer();
+                if (!plan[currentStepIndex]) {
+                    completeSession();
+                    return;
+                }
+                timerState = "running";
+                endsAt = Date.now() + remainingSeconds * 1000;
+                timerStatus.textContent = `${plan[currentStepIndex].name} in progress.`;
+                setControls();
+                updateStepDisplay();
+                updateProgress();
+                intervalId = window.setInterval(updateTimer, 250);
+            }
+
+            function finishCurrentStep() {
+                clearTimer();
+                remainingSeconds = 0;
+                const finishedStep = plan[currentStepIndex];
+                timerState = "ready";
+                currentStepIndex += 1;
+                if (currentStepIndex >= plan.length) {
+                    completeSession();
+                    return;
+                }
+                remainingSeconds = plan[currentStepIndex].minutes * 60;
+                timerStatus.textContent = `${finishedStep.name} complete. Next: ${plan[currentStepIndex].name}.`;
+                setControls();
+                updateStepDisplay();
+                updateProgress();
+                startCurrentStep();
+            }
+
+            function completeSession() {
+                clearTimer();
+                timerState = "complete";
+                currentStepIndex = plan.length - 1;
+                remainingSeconds = 0;
+                countdown.textContent = "00:00";
+                timerStatus.textContent = "All practice steps are complete.";
+                updateStepDisplay();
+                updateProgress();
+                completionSummary.textContent =
+                    `You completed all three steps for “${selectedHymn}” with a focus on ${selectedFocus}, ` +
+                    `using the ${plannedMinutes}-minute plan.`;
+                completionSection.hidden = false;
+                completionSection.focus();
+                setControls();
+            }
+
+            function buildPlan(minutes, focus, hymn) {
+                const warmupMinutes = Math.round(minutes * 0.2);
+                const playThroughMinutes = Math.round(minutes * 0.2);
+                const focusedMinutes = minutes - warmupMinutes - playThroughMinutes;
+                const advice = {
+                    intonation: `Practice ${hymn} slowly. Sustain notes, compare pitches with a tuned open string, and listen for clean shifts between notes.`,
+                    rhythm: `Practice ${hymn} with a metronome at a comfortable tempo. Count subdivisions aloud, then keep the pulse steady through each phrase.`,
+                    expression: `Practice ${hymn} phrase by phrase. Shape the musical peaks with gentle dynamic changes and deliberate bow direction.`
+                };
+                return [
+                    {
+                        name: "Warm-up",
+                        minutes: warmupMinutes,
+                        advice: "Loosen your shoulders and hands, then play slow open-string bow strokes and an easy scale."
+                    },
+                    {
+                        name: `Focused practice: ${focus[0].toUpperCase()}${focus.slice(1)}`,
+                        minutes: focusedMinutes,
+                        advice: advice[focus]
+                    },
+                    {
+                        name: "Final play-through",
+                        minutes: playThroughMinutes,
+                        advice: `Play through ${hymn} from beginning to end at a comfortable tempo. Keep going if you make a small mistake, then notice one thing to revisit next time.`
+                    }
+                ];
+            }
+
+            form.addEventListener("submit", (event) => {
+                event.preventDefault();
+                clearTimer();
+
+                selectedHymn = hymnSelect.value;
+                plannedMinutes = Number(lengthSelect.value);
+                selectedFocus = focusSelect.value;
+                plan = buildPlan(plannedMinutes, selectedFocus, selectedHymn);
+                currentStepIndex = 0;
+                remainingSeconds = plan[0].minutes * 60;
+                timerState = "ready";
+
+                planSummary.textContent =
+                    `${selectedHymn} · ${plannedMinutes} minutes · Focus: ${selectedFocus}`;
+                renderSteps();
+                planSection.hidden = false;
+                timerSection.hidden = false;
+                completionSection.hidden = true;
+                currentStepTitle.textContent = `1. ${plan[0].name}`;
+                countdown.textContent = formatTime(remainingSeconds);
+                timerStatus.textContent = "Plan ready. Press Start when you are ready.";
+                sessionProgress.value = 0;
+                progressLabel.textContent = "Session progress: 0%";
+                updateStepDisplay();
+                setControls();
+            });
+
+            startButton.addEventListener("click", () => {
+                if (timerState === "ready") {
+                    startCurrentStep();
+                }
+            });
+
+            pauseButton.addEventListener("click", () => {
+                if (timerState !== "running") return;
+                remainingSeconds = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+                clearTimer();
+                timerState = "paused";
+                countdown.textContent = formatTime(remainingSeconds);
+                timerStatus.textContent = "Timer paused.";
+                updateProgress();
+                setControls();
+            });
+
+            resumeButton.addEventListener("click", () => {
+                if (timerState !== "paused") return;
+                startCurrentStep();
+            });
+
+            nextButton.addEventListener("click", () => {
+                if (!plan.length || timerState === "complete") return;
+                clearTimer();
+                if (currentStepIndex + 1 >= plan.length) {
+                    completeSession();
+                    return;
+                }
+                currentStepIndex += 1;
+                remainingSeconds = plan[currentStepIndex].minutes * 60;
+                timerState = "ready";
+                timerStatus.textContent = `Next step: ${plan[currentStepIndex].name}. Press Start to begin.`;
+                setControls();
+                updateStepDisplay();
+                updateProgress();
+            });
+
+            setControls();
+        })();
+    </script>
+</body>
+</html>
